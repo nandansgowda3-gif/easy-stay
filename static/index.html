@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Easy Stay – Book a hotel</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EEF3F6;--surface:#fff;--ink:#12263A;--muted:#5C6F80;--line:#D5DFE6;--accent:#0F7C7C;--accent-ink:#fff;--sun:#F2A900;--danger:#B3261E;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1822;--surface:#15263A;--ink:#E8F0F5;--muted:#9AB0C0;--line:#26405A;--accent:#3CC3C3;--accent-ink:#06222A;--sun:#F2B93B;--danger:#FF8A80}}
+:root[data-theme="dark"]{--bg:#0D1822;--surface:#15263A;--ink:#E8F0F5;--muted:#9AB0C0;--line:#26405A;--accent:#3CC3C3;--accent-ink:#06222A;--sun:#F2B93B;--danger:#FF8A80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(2rem,8vw,3.2rem);line-height:1.05;margin:8px 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px}
+.brand{font-weight:800;font-size:1.1rem;display:flex;justify-content:space-between;align-items:center}
+.brand span{color:var(--accent)}
+.tabs{display:flex;gap:6px}
+.tab{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+form.search{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.search .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:0}
+.bar{display:flex;gap:10px;align-items:end;justify-content:space-between;margin:22px 0 10px;flex-wrap:wrap}
+.bar h2{margin:0;font-size:1.3rem}
+.bar select{width:auto}
+.list{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:110px 1fr;overflow:hidden}
+.pic{min-height:130px;display:grid;place-items:center;font-size:2rem;font-weight:800;color:#fff}
+.body{padding:12px 14px;display:grid;gap:4px;align-content:start}
+.body h3{margin:0;font-size:1.1rem}
+.meta{color:var(--muted);font-size:.9rem}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.78rem;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
+.price{font-weight:800;font-size:1.2rem}.price small{font-weight:400;color:var(--muted)}
+.rate{background:var(--sun);color:#1b1400;border-radius:6px;padding:1px 7px;font-weight:600;font-size:.85rem}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted)}
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100% - 24px));background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,25,.6)}
+.dlg{padding:18px;display:grid;gap:10px}
+.dlg h3{margin:0}
+.sum{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:.95rem}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.ref{font-size:1.6rem;font-weight:800;color:var(--accent);letter-spacing:.04em}
+.search .wide{grid-column:1/-1}.search.lg{grid-template-columns:1fr;max-width:420px}
+.row{flex-wrap:wrap}.price .meta{font-weight:400}
+dialog{max-height:92vh;overflow:auto}
+.pm{display:flex;gap:6px;flex-wrap:wrap}.pm label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);cursor:pointer}.pm input{width:auto}
+.pf{display:grid;gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bill{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:.92rem}.bill h4{margin:0 0 6px;font-size:1rem}
+.bill .l{display:flex;justify-content:space-between;gap:12px;padding:1px 0}.bill .l span:last-child{text-align:right}.bill .tot{font-weight:800}
+.bill hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.badge{background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:1px 8px;font-size:.8rem}.badge.due{background:var(--sun);color:#1b1400}
+.hidden{display:none}
+@media(min-width:640px){.search{grid-template-columns:1.6fr 1fr 1fr .8fr .8fr;align-items:end}.search .full{grid-column:auto}.card{grid-template-columns:170px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div>Easy<span>Stay</span></div>
+    <div class="tabs hidden" id="tabs" role="group" aria-label="View">
+      <button class="tab" id="tSearch" aria-pressed="true">Find hotels</button>
+      <button class="tab" id="tBook" aria-pressed="false">My bookings (<span id="cnt">0</span>)</button>
+      <button class="tab" id="tOut">Log out</button>
+    </div>
+  </div>
+
+  <section id="vLogin" class="hidden">
+    <h1>Welcome to EasyStay</h1>
+    <p class="sub">Log in to search and book hotels. Demo account: demo@easystay.com / demo123</p>
+    <form class="search lg" id="lf" novalidate>
+      <label class="hidden">Full name<input id="lname" autocomplete="name"></label>
+      <label>Email<input id="lemail" type="email" autocomplete="email"></label>
+      <label>Password<input id="lpw" type="password" autocomplete="current-password"></label>
+      <p class="err" id="lerr" role="alert"></p>
+      <button class="btn" id="lbtn" type="submit">Log in</button>
+      <button class="btn ghost" id="lsw" type="button">New here? Create an account</button>
+    </form>
+  </section>
+
+  <section id="vSearch" class="hidden">
+    <h1>Find a room, book it in a minute.</h1>
+    <p class="sub">Pick a city and your dates. Free cancellation on most stays.</p>
+    <form class="search" id="f" novalidate>
+      <label class="wide">Hotel name (optional)<input id="hn" placeholder="e.g. Harbor Light"></label>
+      <label class="full">City<select id="city"></select></label>
+      <label>Check-in<input type="date" id="in"></label>
+      <label>Check-out<input type="date" id="out"></label>
+      <label>Guests<input type="number" id="g" min="1" max="12" value="2"></label>
+      <label>Rooms<input type="number" id="rooms" min="1" max="6" value="1"></label>
+      <button class="btn wide" type="submit">Search hotels</button>
+    </form>
+    <p class="err" id="err" role="alert"></p>
+    <div class="bar">
+      <h2 id="rh">Hotels</h2>
+      <div style="display:flex;gap:8px">
+        <label>Max price / night<select id="maxp"></select></label>
+        <label>Sort by<select id="sort"><option value="rec">Recommended</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option><option value="r">Top rated</option></select></label>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="vBook" class="hidden">
+    <h1>My bookings</h1>
+    <div class="list" id="bl"></div>
+  </section>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dbody"></div></dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const money=(n,cur)=>(cur==="INR"?"₹":"$")+Number(n).toLocaleString(cur==="INR"?"en-IN":"en-US");
+const COLORS=["#0F7C7C","#B5532B","#2B4C7E","#6B4E71","#3E7D4F","#7A2E3A","#A36A00","#394B7A"];
+let user=null,q=null,cityList=[],hotels=[],bookings=[],mode="in";
+
+async function api(path,opt={}){
+  const o={credentials:"same-origin",headers:{},...opt};
+  if(o.body&&typeof o.body!=="string"){o.body=JSON.stringify(o.body);o.headers["Content-Type"]="application/json"}
+  let r;try{r=await fetch(path,o)}catch(_){throw new Error("Can't reach the server. Check your connection and try again.")}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");
+  return d;
+}
+const iso=d=>d.toISOString().slice(0,10);
+const nights=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const t=new Date();
+$("in").min=$("out").min=iso(t);$("in").value=iso(new Date(t.getTime()+864e5));$("out").value=iso(new Date(t.getTime()+3*864e5));
+
+function view(v){
+  $("vLogin").classList.toggle("hidden",v!=="l");$("vSearch").classList.toggle("hidden",v!=="s");$("vBook").classList.toggle("hidden",v!=="b");
+  $("tabs").classList.toggle("hidden",v==="l");
+  $("tSearch").setAttribute("aria-pressed",v==="s");$("tBook").setAttribute("aria-pressed",v==="b");
+}
+$("tSearch").onclick=()=>view("s");
+$("tBook").onclick=async()=>{await loadBookings();view("b")};
+
+/* ---------- login ---------- */
+function setMode(m){mode=m;$("lname").parentElement.classList.toggle("hidden",m==="in");$("lbtn").textContent=m==="in"?"Log in":"Create account";$("lsw").textContent=m==="in"?"New here? Create an account":"Have an account? Log in";$("lerr").textContent=""}
+$("lsw").onclick=()=>setMode(mode==="in"?"up":"in");
+$("lf").addEventListener("submit",async e=>{
+  e.preventDefault();$("lerr").textContent="";
+  try{
+    const d=await api(mode==="in"?"/api/login":"/api/signup",{method:"POST",body:{name:$("lname").value,email:$("lemail").value,password:$("lpw").value}});
+    user=d.user;$("lf").reset();await enter();
+  }catch(er){$("lerr").textContent=er.message}
+});
+$("tOut").onclick=async()=>{await api("/api/logout",{method:"POST"}).catch(()=>{});user=null;q=null;bookings=[];$("cnt").textContent=0;setMode("in");view("l")};
+
+async function enter(){
+  const c=await api("/api/cities");cityList=c.cities;
+  $("city").innerHTML=["All cities",...[...new Set(cityList.map(x=>x.city))]].map(x=>`<option>${esc(x)}</option>`).join("");
+  $("city").value="Delhi";fillMax();render();await loadBookings();view("s");
+}
+
+/* ---------- search ---------- */
+function curOf(city){const c=cityList.find(x=>x.city===city);return c?c.currency:null}
+function fillMax(){
+  const cur=curOf($("city").value),
+    o=!cur?[[0,"Any"]]:cur==="INR"?[[0,"Any"],[3000,"Up to ₹3,000"],[6000,"Up to ₹6,000"],[10000,"Up to ₹10,000"]]:[[0,"Any"],[100,"Up to $100"],[150,"Up to $150"],[250,"Up to $250"]];
+  $("maxp").innerHTML=o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");$("maxp").disabled=!cur;
+}
+$("g").addEventListener("input",()=>{const n=Math.ceil((+$("g").value||1)/3);if(+$("rooms").value<n)$("rooms").value=n});
+$("city").onchange=fillMax;
+
+async function search(){
+  const p=new URLSearchParams({city:q.city,name:q.name,sort:$("sort").value});
+  if(+$("maxp").value)p.set("max_price",$("maxp").value);
+  try{hotels=(await api("/api/hotels?"+p)).hotels;$("err").textContent=""}catch(er){$("err").textContent=er.message;return}
+  render();
+}
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const a=$("in").value,b=$("out").value,g=+$("g").value,rm=+$("rooms").value,er=$("err");
+  if(!a||!b){er.textContent="Enter check-in and check-out dates.";return}
+  if(nights(a,b)<1){er.textContent="Check-out must be after check-in.";return}
+  if(!(g>=1&&g<=12)){er.textContent="Guests must be between 1 and 12.";return}
+  if(!(rm>=1&&rm<=6)){er.textContent="Rooms must be between 1 and 6.";return}
+  if(rm>g){er.textContent="You can't book more rooms than guests.";return}
+  if(rm*3<g){er.textContent="Each room fits up to 3 guests. Book at least "+Math.ceil(g/3)+" rooms.";return}
+  q={city:$("city").value,name:$("hn").value.trim(),a,b,g,rooms:rm,n:nights(a,b)};search();
+});
+$("maxp").onchange=$("sort").onchange=()=>{if(q)search()};
+
+function render(){
+  const out=$("list");
+  if(!q){out.innerHTML=`<div class="empty">Choose a city and dates, then select Search hotels.</div>`;$("rh").textContent="Hotels";return}
+  const all=q.city==="All cities";
+  $("rh").textContent=`${hotels.length} hotel${hotels.length===1?"":"s"} in ${all?"all cities":q.city} · ${q.n} night${q.n===1?"":"s"} · ${q.rooms} room${q.rooms===1?"":"s"} · ${q.g} guest${q.g===1?"":"s"}`;
+  out.innerHTML=hotels.length?hotels.map(h=>`<article class="card">
+    <div class="pic" style="background:${COLORS[h.id%COLORS.length]}" aria-hidden="true">${esc(h.name[0])}</div>
+    <div class="body"><div class="row" style="margin:0"><h3>${esc(h.name)}</h3><span class="rate">${h.rating}</span></div>
+    <div class="meta">${"★".repeat(h.stars)} · ${esc(h.city)}</div>
+    <div class="tags">${h.amenities.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+    <div class="row"><div class="price">${money(h.price,h.currency)} <small>/ room / night</small><div class="meta">${money(h.price*q.n*q.rooms,h.currency)} total before tax</div></div><button class="btn" data-id="${h.id}">Book</button></div></div></article>`).join("")
+    :`<div class="empty">No hotels match. Try a different name, city or max price.</div>`;
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)openBook(hotels.find(h=>h.id===+b.dataset.id))});
+
+/* ---------- booking and bill ---------- */
+function billHTML(b){
+  const c=b.currency,L=(a,v,x)=>`<div class="l${x||""}"><span>${a}</span><span>${v}</span></div>`;
+  return `<div class="bill"><h4>Invoice ${esc(b.ref)}</h4>${L("Date",esc(b.date))}${L("Guest",esc(b.guest_name))}${L("Hotel",esc(b.hotel_name)+", "+esc(b.city))}${L("Stay",esc(b.check_in)+" to "+esc(b.check_out))}${L("Rooms / guests",b.rooms+" / "+b.guests)}<hr>${L("Room charge ("+money(b.rate,c)+" × "+b.nights+" night"+(b.nights>1?"s":"")+" × "+b.rooms+" room"+(b.rooms>1?"s":"")+")",money(b.subtotal,c))}${L(esc(b.tax_label),money(b.tax,c))}${L("Total",money(b.total,c)," tot")}<hr>${L("Payment",esc(b.payment))}${L("Status",`<span class="badge ${b.paid?"":"due"}">${b.paid?"Paid":"Pay at hotel"}</span>`)}</div>`;
+}
+function wireBill(){
+  $("dn").onclick=()=>$("dlg").close();
+  $("cp").onclick=()=>{const t=document.querySelector(".bill").innerText,f=()=>{$("cp").textContent="Copy not allowed here"};try{navigator.clipboard.writeText(t).then(()=>{$("cp").textContent="Copied"},f)}catch(_){f()}};
+}
+function showBill(b){
+  $("dbody").innerHTML=`<h3>Your bill</h3>${billHTML(b)}<div class="acts"><button class="btn ghost" id="cp">Copy bill</button><button class="btn" id="dn">Close</button></div>`;
+  wireBill();$("dlg").showModal();
+}
+function openBook(h){
+  const c=h.currency,sub=h.price*q.n*q.rooms,tax=Math.round(sub*(c==="INR"?.12:.1)),tot=sub+tax;
+  $("dbody").innerHTML=`<h3>${esc(h.name)}</h3>
+  <div class="sum"><div><span>${q.a} to ${q.b}</span><span>${q.n} night${q.n>1?"s":""}</span></div>
+  <div><span>${q.rooms} room${q.rooms>1?"s":""} · ${q.g} guest${q.g>1?"s":""}</span><span></span></div>
+  <div><span>${money(h.price,c)} × ${q.n} × ${q.rooms}</span><span>${money(sub,c)}</span></div>
+  <div><span>${c==="INR"?"GST (12%)":"Taxes (10%)"}</span><span>${money(tax,c)}</span></div>
+  <div class="tot"><span>Total</span><span>${money(tot,c)}</span></div></div>
+  <div class="pm" role="radiogroup" aria-label="Payment method"><label><input type="radio" name="pm" value="card" checked>Card</label><label><input type="radio" name="pm" value="upi">UPI</label><label><input type="radio" name="pm" value="hotel">Pay at hotel</label></div>
+  <div id="pcard" class="pf"><label>Card number<input id="cn" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"></label>
+  <div class="two"><label>Expiry (MM/YY)<input id="ce" autocomplete="cc-exp" placeholder="08/29"></label><label>CVV<input id="cv" type="password" inputmode="numeric" maxlength="4" autocomplete="cc-csc"></label></div></div>
+  <div id="pupi" class="pf hidden"><label>UPI ID<input id="uid" placeholder="name@bank"></label></div>
+  <p class="meta">Demo payment: no real money is charged.</p>
+  <p class="err" id="e2" role="alert"></p>
+  <div class="acts"><button class="btn ghost" id="cx">Cancel</button><button class="btn" id="ok">Pay ${money(tot,c)}</button></div>`;
+  $("dlg").showModal();
+  const pm=()=>document.querySelector("input[name=pm]:checked").value;
+  document.querySelectorAll("input[name=pm]").forEach(r=>r.onchange=()=>{const m=pm();$("pcard").classList.toggle("hidden",m!=="card");$("pupi").classList.toggle("hidden",m!=="upi");$("ok").textContent=m==="hotel"?"Confirm booking":"Pay "+money(tot,c)});
+  $("cx").onclick=()=>$("dlg").close();
+  $("ok").onclick=async()=>{
+    const m=pm(),btn=$("ok");btn.disabled=true;$("e2").textContent="";
+    try{
+      const d=await api("/api/bookings",{method:"POST",body:{hotel_id:h.id,check_in:q.a,check_out:q.b,guests:q.g,rooms:q.rooms,payment:{method:m,card_number:$("cn").value,expiry:$("ce").value,cvv:$("cv").value,upi_id:$("uid").value}}});
+      await loadBookings();
+      $("dbody").innerHTML=`<h3>Booking confirmed</h3><p class="meta">Keep your reference: ${esc(d.booking.ref)}.</p>${billHTML(d.booking)}<div class="acts"><button class="btn ghost" id="cp">Copy bill</button><button class="btn" id="dn">Done</button></div>`;
+      wireBill();
+    }catch(er){$("e2").textContent=er.message;btn.disabled=false;if(/Log in/.test(er.message)){user=null;$("dlg").close();view("l")}}
+  };
+}
+
+/* ---------- my bookings ---------- */
+async function loadBookings(){
+  try{bookings=(await api("/api/bookings")).bookings}catch(_){bookings=[]}
+  $("cnt").textContent=bookings.length;
+  $("bl").innerHTML=bookings.length?bookings.map((b,i)=>`<article class="card"><div class="pic" style="background:${COLORS[b.hotel_name.length%COLORS.length]}" aria-hidden="true">${esc(b.hotel_name[0])}</div>
+  <div class="body"><h3>${esc(b.hotel_name)}</h3><div class="meta">${esc(b.check_in)} to ${esc(b.check_out)} · ${b.rooms} room${b.rooms>1?"s":""} · ${b.guests} guest${b.guests>1?"s":""}</div>
+  <div class="row"><div><div class="price">${money(b.total,b.currency)}</div><div class="meta">Ref ${esc(b.ref)}</div></div><div class="acts"><button class="btn ghost" data-b="${i}">View bill</button><button class="btn ghost" data-c="${esc(b.ref)}">Cancel booking</button></div></div></div></article>`).join("")
+  :`<div class="empty">No bookings yet. Find a hotel and book your first stay.</div>`;
+}
+$("bl").addEventListener("click",async e=>{
+  const v=e.target.closest("button[data-b]"),c=e.target.closest("button[data-c]");
+  if(v)showBill(bookings[+v.dataset.b]);
+  if(c){try{await api("/api/bookings/"+c.dataset.c,{method:"DELETE"});await loadBookings()}catch(er){alert(er.message)}}
+});
+
+/* ---------- start ---------- */
+(async()=>{
+  try{const d=await api("/api/me");user=d.user}catch(_){}
+  if(user)await enter();else{setMode("in");view("l")}
+})();
+</script>
+</body>
+</html>
